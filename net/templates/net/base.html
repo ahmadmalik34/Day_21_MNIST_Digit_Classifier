@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Synapse · MNIST Digit Classifier · Day 21{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'net/app.css' %}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23211f28'/><g fill='none' stroke='%23c026d3' stroke-width='4'><circle cx='18' cy='20' r='5'/><circle cx='18' cy='44' r='5'/><circle cx='46' cy='32' r='5'/><path d='M23 20 L41 31 M23 44 L41 33'/></g></svg>">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-text">Synapse
+        <small>MNIST · PyTorch · Day 21</small>
+      </span>
+    </a>
+    <nav class="nav">
+      {% for key, label, url, icon in nav %}
+      <a href="{{ url }}" class="{% if key == active %}on{% endif %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon }}" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        {{ label }}
+      </a>
+      {% endfor %}
+    </nav>
+    {% if trained %}
+    <div class="side-foot">
+      MLP · {{ results.n_params|floatformat:0 }} params<br>
+      test acc <span class="sf-acc">{{ results.test_acc|floatformat:4 }}</span>
+    </div>
+    {% endif %}
+  </aside>
+
+  <div class="content">
+    <div class="wrap">
+      {% if not trained %}
+      <section class="untrained">
+        <div class="untrained-mark">◈ ◈ ◈</div>
+        <h1>The network isn't trained yet</h1>
+        <p>Train the MLP once (downloads MNIST, runs the full loop):</p>
+        <pre class="cmd">python manage.py train</pre>
+        <p class="mono" style="color:var(--muted);font-size:12.5px">A 3-layer PyTorch MLP · downloads MNIST via OpenML · writes <code style="color:#e58ef0">artifacts/model.pt</code>.</p>
+      </section>
+      {% else %}
+      {% block content %}{% endblock %}
+      <div class="footer-note">
+        <span class="mono">Synapse</span> — a 3-layer MLP built in pure <b>PyTorch</b>
+        (tensors · autograd · nn.Module · DataLoader) and trained on <b>MNIST</b> with a
+        hand-written training loop. Django multi-page app · matplotlib figures · a live
+        draw-a-digit canvas · zero front-end frameworks.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

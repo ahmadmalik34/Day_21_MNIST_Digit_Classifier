@@ -1,0 +1,50 @@
+{% extends 'net/base.html' %}
+{% load static %}
+{% block title %}Playground · Synapse · Day 21{% endblock %}
+{% block content %}
+
+<p class="eyebrow">03 · draw a digit</p>
+<h1 class="title">Sketch a number.<br>Watch it <span class="fx">think.</span></h1>
+<p class="lede">
+  Draw a digit 0–9 in the box — big and centred works best. Each stroke is downscaled
+  to 28×28, flattened to 784 numbers and pushed through the network. The bars are the
+  live <b>softmax</b>: how much probability the model assigns to each digit.
+</p>
+
+<div class="play-grid">
+  <div class="canvas-wrap">
+    <div class="canvas-box">
+      <canvas id="pad" width="280" height="280"></canvas>
+    </div>
+    <div class="canvas-tools">
+      <button class="tbtn" id="clearBtn">Clear</button>
+      <button class="tbtn primary" id="predictBtn">Predict</button>
+    </div>
+    <div class="canvas-hint">predicts automatically as you draw · POST /api/predict/</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-cap">Network output</div>
+    <div class="panel-body">
+      <div class="verdict-big">
+        <div class="verdict-digit idle" id="vDigit">?</div>
+        <div class="verdict-meta">
+          <div class="vm-lab">prediction</div>
+          <div class="vm-conf" id="vConf">draw something</div>
+        </div>
+      </div>
+      <div class="prob-list" id="probList">
+        {% for d in "0123456789" %}
+        <div class="prow" data-digit="{{ forloop.counter0 }}">
+          <span class="pdig">{{ forloop.counter0 }}</span>
+          <span class="seg" data-seg>{% for i in "12345678901234567890" %}<span></span>{% endfor %}</span>
+          <span class="pval">0%</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}<script src="{% static 'net/app.js' %}"></script>{% endblock %}

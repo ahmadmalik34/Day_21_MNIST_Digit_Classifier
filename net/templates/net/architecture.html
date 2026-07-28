@@ -1,0 +1,65 @@
+{% extends 'net/base.html' %}
+{% load humanize %}
+{% block title %}Architecture · Synapse · Day 21{% endblock %}
+{% block content %}
+
+<p class="eyebrow">01 · inside the nn.Module</p>
+<h1 class="title">784 numbers in,<br>one <span class="fx">digit</span> out.</h1>
+<p class="lede">
+  Each 28×28 image is flattened to a 784-vector and passed through three
+  <code>nn.Linear</code> layers with <code>ReLU</code> between them. The final layer
+  emits 10 raw logits — one per digit — which <code>CrossEntropyLoss</code> turns into
+  a probability distribution.
+</p>
+
+<div class="panel">
+  <div class="panel-cap">The forward pass</div>
+  <div class="net-diagram">
+    <div class="layer-col"><div class="layer-dots"><i class="ghost"></i><i class="ghost"></i><i class="ghost"></i><i class="ghost"></i></div><div class="layer-name">input</div><div class="layer-sub">784</div></div>
+    <div class="layer-arrow">→</div>
+    <div class="layer-col"><div class="layer-dots"><i></i><i></i><i></i><i></i><i></i></div><div class="layer-name">Linear + ReLU</div><div class="layer-sub">256</div></div>
+    <div class="layer-arrow">→</div>
+    <div class="layer-col"><div class="layer-dots"><i></i><i></i><i></i><i></i></div><div class="layer-name">Linear + ReLU</div><div class="layer-sub">128</div></div>
+    <div class="layer-arrow">→</div>
+    <div class="layer-col"><div class="layer-dots"><i></i><i></i><i></i></div><div class="layer-name">Linear</div><div class="layer-sub">10 logits</div></div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-cap">Parameters per layer <span class="cap-sub">· weights + biases = (in + 1) × out</span></div>
+  <div class="table-wrap">
+    <table class="grid">
+      <thead><tr><th>Layer</th><th>Shape</th><th>Activation</th><th class="num">Parameters</th></tr></thead>
+      <tbody>
+        {% for l in layers %}
+        <tr><td class="mono">fc{{ l.idx }}</td><td class="mono">{{ l.fin }} → {{ l.fout }}</td><td class="mono">{{ l.act }}</td><td class="num tnum">{{ l.params|intcomma }}</td></tr>
+        {% endfor %}
+        <tr><td class="mono" style="font-weight:700">total</td><td></td><td></td><td class="num tnum" style="font-weight:700;color:var(--fuchsia-ink)">{{ results.n_params|intcomma }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-cap">The nn.Module</div>
+  <div class="panel-body"><div class="code"><span class="k">class</span> <span class="b">MLP</span>(nn.Module):
+    <span class="k">def</span> <span class="b">__init__</span>(self):
+        super().__init__()
+        self.fc1 = nn.<span class="b">Linear</span>(784, 256)
+        self.fc2 = nn.<span class="b">Linear</span>(256, 128)
+        self.fc3 = nn.<span class="b">Linear</span>(128, 10)
+        self.act = nn.<span class="b">ReLU</span>()
+        self.drop = nn.<span class="b">Dropout</span>(0.2)
+
+    <span class="k">def</span> <span class="b">forward</span>(self, x):
+        x = self.drop(self.act(self.fc1(x)))
+        x = self.drop(self.act(self.fc2(x)))
+        <span class="k">return</span> self.fc3(x)   <span class="c"># logits</span></div></div>
+  <div class="panel-note">
+    <b>Why so many parameters for such a small net?</b> The first layer alone is
+    784 × 256 + 256 = 200,960 — dense layers connect <i>every</i> input to <i>every</i>
+    neuron. That's why convolutions (Day 22) exist: they share weights across the image.
+  </div>
+</div>
+
+{% endblock %}

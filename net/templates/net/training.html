@@ -1,0 +1,42 @@
+{% extends 'net/base.html' %}
+{% load humanize %}
+{% block title %}Training · Synapse · Day 21{% endblock %}
+{% block content %}
+
+<p class="eyebrow">02 · watch it learn</p>
+<h1 class="title">{{ results.epochs }} epochs, <span class="fx">falling</span> loss.</h1>
+<p class="lede">
+  Trained with <b>Adam</b> (lr {{ results.lr }}) and <b>CrossEntropyLoss</b> over
+  {{ results.n_train|intcomma }} images in batches of {{ results.batch_size }}. Best
+  checkpoint (by validation accuracy) is saved with <code>torch.save</code>, then
+  scored once on the {{ results.n_test|intcomma }} held-out test digits.
+</p>
+
+<div class="stat-row">
+  <div class="stat"><div class="s-label">Final train loss</div><div class="s-value tnum">{{ final_loss }}</div><div class="s-foot">cross-entropy</div></div>
+  <div class="stat"><div class="s-label">Best val acc</div><div class="s-value tnum">{{ results.best_val_acc|floatformat:4 }}</div><div class="s-foot">checkpoint saved</div></div>
+  <div class="stat hl"><div class="s-label">Test accuracy</div><div class="s-value tnum">{{ results.test_acc|floatformat:4 }}</div><div class="s-foot">{{ results.test_error_pct }}% error</div></div>
+  <div class="stat"><div class="s-label">Hardest digit</div><div class="s-value tnum">{{ results.worst_digit }}</div><div class="s-foot">lowest recall</div></div>
+</div>
+
+<div class="fig-grid">
+  <figure class="fig"><figcaption>Loss per epoch</figcaption><img src="{{ charts.loss }}" alt="Loss curve"></figure>
+  <figure class="fig"><figcaption>Validation accuracy</figcaption><img src="{{ charts.acc }}" alt="Accuracy curve"></figure>
+  <figure class="fig"><figcaption>Confusion matrix</figcaption><img src="{{ charts.confusion }}" alt="Confusion matrix"></figure>
+  <figure class="fig"><figcaption>Accuracy per digit</figcaption><img src="{{ charts.per_digit }}" alt="Per-digit accuracy"></figure>
+</div>
+
+<div class="fig-grid one">
+  <figure class="fig"><figcaption>Correct predictions</figcaption><img src="{{ charts.predictions }}" alt="Correct predictions grid"></figure>
+  <figure class="fig"><figcaption>Every mistake it still makes</figcaption><img src="{{ charts.misclassified }}" alt="Misclassified grid"></figure>
+</div>
+
+<div class="panel">
+  <div class="panel-note">
+    <b>The mistakes are the interesting part.</b> Look at the misclassified grid — most are
+    genuinely ambiguous even to a human (a 4 that looks like a 9, a hastily-closed 7). A
+    plain MLP flattens the image and loses all spatial structure; convolutions recover it.
+  </div>
+</div>
+
+{% endblock %}
